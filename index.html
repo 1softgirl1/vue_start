@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Лабораторная №5 — Введение в Vue</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+        }
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        button {
+            padding: 10px 15px;
+            border: none;
+            background: #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button.active {
+            background: #42b883;
+            color: white;
+        }
+        .task {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        input, button {
+            margin-top: 8px;
+            padding: 6px;
+        }
+        ul {
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <h1>Лабораторная №5 — Введение в Vue</h1>
+
+    <div class="tabs">
+        <button
+                v-for="(tab, i) in tabs"
+                :key="i"
+                :class="{ active: currentTab === i }"
+                @click="currentTab = i"
+        >
+            Задание {{ i + 1 }}
+        </button>
+    </div>
+
+    <div class="task">
+        <component :is="tabs[currentTab]"></component>
+    </div>
+</div>
+
+<script>
+    const { createApp, ref, defineComponent} = Vue
+
+    // --- ЗАДАНИЕ 1 ---
+    const Task1 = defineComponent({
+
+        data() {
+            return {
+                name: 'Lida'
+            }
+        },
+        template:`
+            <p>Привет, {{name}}!</p>
+            <input v-model="name" placeholder="Как вас зовут?"/>
+        `,
+
+
+    })
+
+    // --- ЗАДАНИЕ 2 ---
+    const Task2 = defineComponent({
+        setup() {
+            const count = ref(0)
+
+            function increment(){
+                count.value++
+            }
+
+            return {count, increment}
+        },
+        template:`
+          <button @click="increment">Добавить 1</button>
+          <p>Счётчик: {{ count }}</p>
+        `,
+
+    })
+
+    // --- ЗАДАНИЕ 3 ---
+    const Task3 = defineComponent({
+        data() {
+            return {
+                awesome: true
+            }
+        },
+        template:`
+          <button @click="awesome = !awesome">Показать/Скрыть описание</button>
+
+          <p v-if="awesome">Лазанья (итал. lasagne) — традиционное блюдо итальянской кухни, приготовленное из слоёв теста вперемешку со слоями начинки, залитых соусом (обычно бешамель). Слои начинки могут быть из мясного рагу или фарша, грибов, овощей или морепродуктов.
+          </p>
+          <p v-else></p>
+          <p v-show="awesome">Тирамису — торт без выпечки из слоёв печенья савоярди, пропитанного кофе, и крема (маскарпоне с сахаром и яйцами).</p>
+        `,
+
+    })
+
+    // --- ЗАДАНИЕ 4 ---
+    const Task4 = defineComponent({
+        data() {
+            return {
+                items: [ 'Кононенко', 'Сергиенко', 'Ревенко', 'Погосян']
+            }
+        },
+        template:`
+          <div>
+            <ul>
+              <li v-for="(item, index) in items" :key="index">
+                {{ index + 1 }}. {{ item }}
+              </li>
+            </ul>
+          </div>
+        `,
+
+    })
+
+    // --- ЗАДАНИЕ 5 ---
+    const Task5 = defineComponent({
+        setup() {
+            const name = ref('')
+            const age = ref('')
+            const persons = ref([])
+
+            const addPerson = () => {
+                if (!name.value || !age.value) return
+                persons.value.push({ name: name.value, age: age.value })
+                name.value = ''
+                age.value = ''
+            }
+
+            return {
+                name,
+                age,
+                persons,
+                addPerson
+            }
+        },
+        template:`
+          <form @submit.prevent="addPerson" >
+            <input v-model="name" placeholder="Как вас зовут?"/><br>
+            <input v-model="age" placeholder="Сколько вам лет?"/><br>
+            <button @click="addPerson">Добавить</button>
+
+            <ul>
+              <li v-for="(p, index) in persons" :key="index">
+                {{ p.name }} — {{ p.age }} лет
+              </li>
+            </ul>
+          </form>
+
+        `,
+    })
+
+    // --- ЗАДАНИЕ 6 ---
+    const Task6 = defineComponent({
+        data() {
+            return {
+                number: 0
+            };
+        },
+        computed: {
+            square() {
+                return this.number * this.number;
+            },
+            cube() {
+                return this.number * this.number * this.number;
+            }
+        },
+        template: `
+          <div>
+            <input type="number" v-model="number" placeholder="Введите число" /><br>
+            <p>Число: {{ number }}</p>
+            <p>Квадрат: {{ square }}</p>
+            <p>Куб: {{ cube }}</p>
+          </div>
+        `
+    });
+
+
+    // --- ЗАДАНИЕ 7 ---
+    const Task7 = defineComponent({
+        setup() {
+            const currentTime = Vue.ref(new Date());
+
+            const greeting = Vue.computed(() => {
+                const hour = currentTime.value.getHours();
+                if (hour >= 5 && hour < 12) return "Доброе утро";
+                if (hour >= 12 && hour < 18) return "Добрый день";
+                return "Добрый вечер";
+            });
+
+            Vue.watch(currentTime, (newTime, oldTime) => {
+                console.log(`Время изменилось: ${oldTime.toLocaleTimeString()} → ${newTime.toLocaleTimeString()}`);
+            });
+
+            Vue.onMounted(() => {
+                setInterval(() => {
+                    currentTime.value = new Date();
+                }, 1000);
+            });
+
+            return {
+                currentTime,
+                greeting
+            };
+        },
+        template: `
+          <div>
+            <p>{{ greeting }}!</p>
+            <p>Текущее время: {{ currentTime.toLocaleTimeString() }}</p>
+          </div>
+        `
+
+    })
+
+    createApp({
+        setup() {
+            const currentTab = ref(0)
+            const tabs = [Task1, Task2, Task3, Task4, Task5, Task6, Task7]
+            return {currentTab, tabs}
+        }
+    }).mount('#app')
+</script>
+</body>
+</html>
